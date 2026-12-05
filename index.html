@@ -298,6 +298,42 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 }
 @media (max-width:520px){.home .facts{display:grid;grid-template-columns:repeat(3,1fr)}.home .facts div{padding-right:10px}.home .facts div+div{padding-left:12px}.home .facts span{display:block;line-height:1.35}.badge span{display:none}}
 @media (prefers-reduced-motion:reduce){.shot{animation:none}}
+
+/* ===== v3: two-column hero, live (vector-sharp) dashboards, compact portrait ===== */
+.hgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,5vw,72px);align-items:center}
+.home{padding-top:clamp(120px,13vw,160px);min-height:100vh;min-height:100svh;display:flex;align-items:center}
+.home .wrap{width:100%}
+.home h1{font-size:clamp(56px,8vw,120px);line-height:.92;letter-spacing:-.055em}
+.home h1 .w:nth-child(3) span{animation-delay:.08s}
+.home .lead{font-size:clamp(17px,1.6vw,20px);max-width:30em}
+.home .facts{margin-top:40px}
+.shot{margin:0;transform:perspective(2000px) rotateY(-9deg) rotateX(3deg);transform-origin:0 50%;-webkit-mask-image:none;mask-image:none;
+  box-shadow:inset 0 1px 0 var(--edge),0 30px 80px -30px color-mix(in srgb,var(--accent) 40%,transparent),0 0 0 1px var(--line);animation:tilt2 1.1s .15s cubic-bezier(.2,.8,.2,1) both;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.shot:hover{transform:perspective(2000px) rotateY(-3deg) rotateX(1deg)}
+@keyframes tilt2{from{opacity:0;transform:perspective(2000px) rotateY(-18deg) rotateX(6deg) translateX(40px)}}
+.shot .chrome a{margin-left:auto;font:500 12px var(--text);color:var(--mute);text-decoration:none}
+.shot .chrome a:hover{color:var(--ink)}
+.shot .live{aspect-ratio:1100/760}
+.live{position:relative;overflow:hidden;background:var(--bg)}
+.live iframe{position:absolute;top:0;left:0;width:1100px;border:0;transform-origin:0 0;pointer-events:none;display:block}
+.pc .vis .live{position:absolute;inset:0}
+/* compact portrait so the low-res photo stays crisp */
+.bento{grid-template-columns:260px minmax(0,1fr)}
+.cell.me{padding:8px 8px 18px;align-self:start}
+.cell.me .photo{flex:none}
+.cell.me .photo img{min-height:0;height:auto;aspect-ratio:4/5}
+@media (max-width:900px){
+  .hgrid{grid-template-columns:1fr}
+  .shot,.shot:hover{transform:none;animation:none}
+  .bento{grid-template-columns:1fr}
+  .cell.me{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:16px;padding:8px}
+  .cell.me .photo img{aspect-ratio:1}
+}
+@media (prefers-reduced-motion:reduce){.shot{animation:none;transition:none}}
+.home .facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start}
+.home .facts div{padding-right:22px}.home .facts div+div{padding-left:22px}
+.shot,.shot:hover{transform:none}
+@keyframes tilt2{from{opacity:0;transform:translateY(24px)}}
 </style>
 </head>
 <body>
@@ -310,16 +346,20 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 
 <main>
 <section class="home" id="home"><div class="wrap">
-  <a class="badge" href="#about"><i></i>Computer Science student at BINUS<span>About me</span></a>
-  <h1><span class="w"><span>Kevin</span></span> <span class="w"><span>Geren.</span></span></h1>
-  <p class="lead">Data analysis, ETL and the software around it. I clean the data, build the warehouse underneath and put the dashboard on top.</p>
-  <div class="btns"><a class="btn p" href="#projects">See my projects</a><a class="btn" href="#contact">Get in touch</a></div>
-  <div class="facts">
-    <div><b>5</b><span>projects built</span></div>
-    <div><b>3</b><span>in data, 2 in software</span></div>
-    <div><b>11</b><span>tools used in real projects</span></div>
+  <div class="hgrid">
+    <div class="htext">
+      <a class="badge" href="#about"><i></i>Computer Science student at BINUS<span>About me</span></a>
+      <h1><span class="w"><span>Kevin</span></span><br><span class="w"><span>Geren.</span></span></h1>
+      <p class="lead">Data analysis, ETL and the software around it. I clean the data, build the warehouse underneath and put the dashboard on top.</p>
+      <div class="btns"><a class="btn p" href="#projects">See my projects</a><a class="btn" href="#contact">Get in touch</a></div>
+      <div class="facts">
+        <div><b>5</b><span>projects built</span></div>
+        <div><b>3</b><span>in data, 2 in software</span></div>
+        <div><b>11</b><span>tools used in real projects</span></div>
+      </div>
+    </div>
+    <figure class="shot"><div class="chrome"><i></i><i></i><i></i><span>dashboard.html</span><a href="dashboard.html" target="_blank" rel="noopener">Open &#8599;</a></div><div class="live" data-src="dashboard.html"></div></figure>
   </div>
-  <figure class="shot"><div class="chrome"><i></i><i></i><i></i><span>logistics-performance-analytics</span></div><img id="heroshot" alt="Logistics Performance Analytics dashboard"></figure>
 </div></section>
 
 <section class="about" id="about"><div class="wrap">
@@ -388,7 +428,7 @@ var ART={
 var P=[
  {id:'logistics',cat:'data',size:'big',tags:['Data analysis','Python'],name:'Logistics Performance Analytics',
   line:'Joined four datasets into one table of 85,410 trips and found that <mark>all 7 late trips were on one route.</mark>',
-  role:'Data analyst',team:'Team of four',year:'2026',stack:'Python, Pandas, OLS regression',img:1,
+  role:'Data analyst',team:'Team of four',year:'2026',stack:'Python, Pandas, OLS regression',img:1,live:'dashboard.html',
   nums:[['85,410','trips in one table'],['7 of 7','late trips on RTE00017'],['97.66%','duration explained by distance']],
   body:'<p>Four separate datasets (loads, trips, routes, customers) had to become one. I filled in missing fleet identifiers, checked outliers against how logistics actually works instead of dropping them blindly, and joined everything into a single table.</p><p>Delivery was 99.99% on time, so the interesting part was the exception: <mark>every late trip sat on one route.</mark> That points to investigating RTE00017, not overhauling the whole system.</p><p>Refrigerated and dry van trips earn almost the same average revenue, which suggests pricing should be checked against what each costs to run.</p><p>A distance-only OLS model predicted duration with a 1.65-hour mean absolute error. I\'d be careful using it for prediction: only 7 late trips, and no outside factors like weather or traffic.</p>',
   links:[['dashboard.html','Open the dashboard',1],[GH+'Logistics-Performance-Analytics','Code on GitHub']]},
@@ -405,7 +445,7 @@ var P=[
   links:[[GH+'TunasAnam','Code on GitHub',1]]},
  {id:'warehouse',cat:'data',size:'half',tags:['Data engineering','ETL'],name:'Supermarket Sales Data Warehouse',
   line:'ETL from a flat CSV into a MySQL star schema for Power BI, and <mark>3,380 rows found for 1,000 invoices.</mark>',
-  role:'Data engineer (ETL)',team:'Team of five',year:'2026',stack:'Pentaho PDI, MySQL, Power BI',img:2,
+  role:'Data engineer (ETL)',team:'Team of five',year:'2026',stack:'Pentaho PDI, MySQL, Power BI',img:2,live:'warehouse.html',
   nums:[['1,000','invoices'],['3,380','fact rows before de-duplication'],['≈323K','revenue']],
   body:'<p>My part was the ETL. In Pentaho I split the raw Myanmar supermarket CSV into dimension tables for product, customer, location and time, plus one sales fact table, so Power BI could analyze it without workarounds.</p><p>While rebuilding the dashboard I found <mark>3,380 fact rows for 1,000 invoices</mark> in my Power BI model, and de-duplicated them before computing the figures: about 323K in revenue, a 6.97 out of 10 average rating, and Food &amp; Beverages as the top product line.</p>',
   links:[['warehouse.html','Open the dashboard',1],[GH+'Supermarket-Sales-Data-Warehouse-Analytics','Code on GitHub']]},
@@ -436,7 +476,6 @@ var TOOLS=[
  ['HTML / CSS / JS','software',[['crypito','Built the responsive front end from my Figma design.']]]
 ];
 document.querySelector('.facts div:nth-child(3) b').textContent=TOOLS.length;
-document.getElementById('heroshot').src=IMG[1];
 
 /* theme */
 (function(){var root=document.documentElement,b=document.getElementById('theme'),saved=null;try{saved=localStorage.getItem('kg-theme')}catch(e){}
@@ -454,7 +493,7 @@ document.getElementById('heroshot').src=IMG[1];
 
 /* projects + drawer */
 (function(){var grid=document.getElementById('pgrid'),drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim'),dc=document.getElementById('dc'),last=null;
-  function vis(p){return p.img?'<img src="'+IMG[p.img]+'" alt="" loading="lazy">':ART[p.art]}
+  function vis(p){if(p.live)return '<div class="live" data-src="'+p.live+'"></div>';return p.img?'<img src="'+IMG[p.img]+'" alt="" loading="lazy">':ART[p.art]}
   var cls={big:'big',half:'big',quarter:''};
   var minor=document.getElementById('minor');
   P.forEach(function(p){if(p.size==='quarter'){var li=document.createElement('li'),m=document.createElement('button');m.type='button';m.dataset.id=p.id;m.dataset.cat=p.cat;
@@ -478,6 +517,15 @@ document.getElementById('heroshot').src=IMG[1];
   fromHash();
   document.getElementById('copy').onclick=function(e){var b=e.currentTarget;function sel(){var r=document.createRange();r.selectNodeContents(document.getElementById('mail'));var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'}
     try{navigator.clipboard.writeText('kevingeren8@gmail.com').then(function(){b.textContent='Copied'},sel)}catch(err){sel()}};
+})();
+
+/* live dashboards: real HTML pages scaled into frames, so they stay sharp */
+(function(){var W=1100;function theme(){return document.documentElement.getAttribute('data-theme')==='light'?'light':'dark'}
+  function fit(el){var f=el.firstChild;if(!f)return;var k=el.clientWidth/W;f.style.transform='scale('+k+')';f.style.height=(el.clientHeight/k)+'px'}
+  var ro=new ResizeObserver(function(es){es.forEach(function(e){fit(e.target)})});
+  function mount(el){if(el.firstChild)return;var f=document.createElement('iframe');f.src=el.dataset.src+'?embed&theme='+theme();f.title='';f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.loading='lazy';el.appendChild(f);ro.observe(el);fit(el)}
+  function all(){document.querySelectorAll('.live').forEach(mount)}
+  all();new MutationObserver(function(){all();document.querySelectorAll('.live iframe').forEach(function(f){var u=f.src.replace(/theme=\w+/,'theme='+theme());if(u!==f.src)f.src=u})}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme'],childList:true,subtree:true});
 })();
 </script>
 </body>
