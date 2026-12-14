@@ -110,8 +110,20 @@ button{font:inherit;color:inherit}
 /* work: cards stack as you scroll */
 .work .head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;margin-top:28px}
 .work .head p{max-width:300px;color:var(--body);font-size:15px;line-height:1.5;text-align:right}
-.stack{margin-top:50px;position:relative}
-.card{position:sticky;top:90px;height:calc(100vh - 130px);min-height:600px;max-height:860px;margin-bottom:40px;border-radius:22px;background:var(--bg2);border:1px solid var(--line);display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);overflow:hidden;transform-origin:50% 0;box-shadow:0 -30px 60px -20px var(--cshadow);cursor:pointer;transition:background .3s}
+/* work: the section holds still while the cards slide sideways (wide screens); a swipe row on small ones */
+.hs{margin:44px calc(var(--pad)*-1) 0;position:relative}
+.hs .pin{position:sticky;top:0;height:100vh;overflow:hidden;overflow:clip;display:flex;flex-direction:column;justify-content:center;gap:22px;padding-top:64px}
+.stack{position:relative;display:flex;gap:24px;padding:0 var(--pad);will-change:transform}
+.card{position:relative;flex:0 0 min(1240px,calc(100vw - var(--pad)*2 - 110px));height:calc(100vh - 190px);min-height:520px;max-height:780px;border-radius:22px;background:var(--bg2);border:1px solid var(--line);display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);overflow:hidden;cursor:pointer;transition:background .3s,opacity .4s}
+.hctl{display:flex;align-items:center;gap:20px;padding:0 var(--pad)}
+.hctl .cnt{color:var(--mute);min-width:64px}.hctl .cnt b{color:var(--ink);font-weight:500}
+.hbar{flex:1;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+.hbar i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(.25)}
+.hnav{display:flex;gap:8px}
+.hnav button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);font:500 17px var(--sans);cursor:pointer;transition:background .2s,color .2s,opacity .2s}
+.hnav button:hover:not(:disabled){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hnav button:disabled{opacity:.3;cursor:default}
+.hnav button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .card .tx{padding:32px;display:flex;flex-direction:column;min-width:0}
 .card .k{display:flex;justify-content:space-between;gap:12px;color:var(--mute)}
 .card .k span:first-child{color:var(--a)}
@@ -192,7 +204,13 @@ dialog.sheet[open]::backdrop{opacity:1}
  .me{max-width:340px;width:100%}
  .work .head{grid-template-columns:1fr}
  .work .head p{text-align:left}
- .card{position:relative;top:auto!important;height:auto;min-height:0;max-height:none;grid-template-columns:1fr;margin-bottom:16px;box-shadow:none;transform:none!important;filter:none!important}
+ .hs{margin-top:32px;height:auto!important}
+ .hs .pin{position:static;height:auto;overflow:visible;padding-top:0;display:block}
+ .stack{overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);transform:none!important;gap:12px;scrollbar-width:none;overscroll-behavior-x:contain}
+ .stack::-webkit-scrollbar{display:none}
+ .card{flex:0 0 min(86vw,560px);height:auto;min-height:0;max-height:none;grid-template-columns:1fr;scroll-snap-align:start}
+ .hctl{margin-top:18px;gap:14px}
+ .hnav button{width:42px;height:42px}
  .card .vis{order:-1;margin:12px 12px 0;aspect-ratio:16/10}
  .card .tx{padding:22px 20px 22px}
  .card h3{margin-top:22px}
@@ -263,7 +281,8 @@ dialog.sheet[open]::backdrop{opacity:1}
 <section class="sec work" id="work">
   <div class="lab mono"><span>© selected work / karya</span><span>(KG — 03)</span><span>four projects, same weight</span></div>
   <div class="head"><h2 class="giant">Selected<br><span class="o">work.</span></h2><p>One piece of software for a spare-parts shop, three data projects. Open any of them for the full story.</p></div>
-  <div class="stack" id="stack"></div>
+  <div class="hs" id="hs"><div class="pin"><div class="stack" id="stack" role="region" aria-roledescription="carousel" aria-label="Projects"></div>
+   <div class="hctl"><span class="cnt mono" aria-live="polite"><b id="hi">01</b> / <span id="hn">04</span></span><span class="hbar" aria-hidden="true"><i id="hb"></i></span><span class="hnav"><button type="button" id="hp" aria-label="Previous project">←</button><button type="button" id="hx" aria-label="Next project">→</button></span></div></div></div>
 </section>
 
 <section class="ct" id="contact">
@@ -325,18 +344,33 @@ document.getElementById('tl').innerHTML=TOOLS.concat(TOOLS).map(function(x,i){re
 document.getElementById('idx').innerHTML=P.map(function(p){return '<a href="#'+p.id+'" data-open="'+p.id+'"><span>('+p.n+') '+p.cat+'</span><b style="font-family:var(--sans);text-transform:none">'+p.short+'</b></a>'}).join('');
 document.getElementById('stack').innerHTML=P.map(function(p,i){
  var v=p.live?'<iframe data-live="'+p.live+'" src="'+p.live+'?embed&theme='+theme()+'" title="'+plain(p.t)+' dashboard" tabindex="-1" aria-hidden="true" scrolling="no" loading="lazy"></iframe>':'<img src="'+IMG[p.img]+'" alt="'+plain(p.t)+' screen" loading="lazy">';
- return '<article class="card" id="card-'+p.id+'" data-open="'+p.id+'" style="top:'+(90+i*14)+'px;--c:var(--p'+p.c+');--a:var(--a'+p.c+')"><div class="tx"><div class="k mono"><span>('+p.n+')</span><span>'+p.k+'</span></div><h3>'+p.t+'</h3><p class="d">'+p.d+'</p><div class="nums">'+p.s.map(function(s){return '<div><b>'+s[0]+'</b><span>'+s[1]+'</span></div>'}).join('')+'</div><button class="more" type="button" data-open="'+p.id+'">Read the case <i>→</i></button></div><div class="vis"><div class="shot">'+v+'</div><span class="big" aria-hidden="true">'+p.n+'</span></div></article>'}).join('');
+ return '<article class="card" id="card-'+p.id+'" data-open="'+p.id+'" aria-label="'+(i+1)+' of '+P.length+': '+plain(p.t)+'" style="--c:var(--p'+p.c+');--a:var(--a'+p.c+')"><div class="tx"><div class="k mono"><span>('+p.n+')</span><span>'+p.k+'</span></div><h3>'+p.t+'</h3><p class="d">'+p.d+'</p><div class="nums">'+p.s.map(function(s){return '<div><b>'+s[0]+'</b><span>'+s[1]+'</span></div>'}).join('')+'</div><button class="more" type="button" data-open="'+p.id+'">Read the case <i>→</i></button></div><div class="vis"><div class="shot">'+v+'</div><span class="big" aria-hidden="true">'+p.n+'</span></div></article>'}).join('');
 
 /* live dashboards scale into their frames so they stay sharp */
 (function(){var ro=new ResizeObserver(function(es){es.forEach(function(e){var f=e.target.querySelector('iframe');if(f&&e.target.clientWidth)f.style.transform='scale('+(e.target.clientWidth/1100)+')'})});
  document.querySelectorAll('.shot').forEach(function(s){if(s.querySelector('iframe'))ro.observe(s)})})();
 
-/* stacking: earlier cards sink a little as the next one covers them (wide screens only) */
-(function(){var cards=[].slice.call(document.querySelectorAll('.card')),wide=matchMedia('(min-width:1001px)'),still=matchMedia('(prefers-reduced-motion: reduce)'),q=false;
- function on(){q=false;cards.forEach(function(c,i){var n=cards[i+1];if(!n||!wide.matches||still.matches){c.style.transform=c.style.filter='';return}
-  var r=n.getBoundingClientRect(),top=parseFloat(c.style.top),p=Math.min(1,Math.max(0,1-(r.top-top)/innerHeight));
-  c.style.transform='scale('+(1-p*.06)+')';c.style.filter=p>0?'brightness('+(1-p*(theme()==='light'?.1:.45))+')':''})}
- addEventListener('scroll',function(){if(!q){q=true;requestAnimationFrame(on)}},{passive:true});addEventListener('resize',on);on()})();
+/* sideways: vertical scroll moves the row on wide screens; a native swipe row on small ones */
+(function(){var hs=document.getElementById('hs'),pin=hs.querySelector('.pin'),tr=document.getElementById('stack'),cards=[].slice.call(tr.children),n=cards.length,
+  wide=matchMedia('(min-width:1001px)'),still=matchMedia('(prefers-reduced-motion: reduce)'),hi=document.getElementById('hi'),hb=document.getElementById('hb'),bp=document.getElementById('hp'),bx=document.getElementById('hx'),dist=0,cur=-1,q=false;
+ document.getElementById('hn').textContent=('0'+n).slice(-2);
+ function pad(){return parseFloat(getComputedStyle(tr).paddingLeft)||0}
+ function stop(i){return Math.min(dist,Math.max(0,cards[i].offsetLeft-pad()))}
+ function setIdx(i,p){if(i!==cur){cur=i;hi.textContent=('0'+(i+1)).slice(-2);bp.disabled=i<=0;bx.disabled=i>=n-1}hb.style.transform='scaleX('+Math.max(1/n,p)+')'}
+ function measure(){if(wide.matches){var l=cards[n-1];dist=Math.max(0,l.offsetLeft+l.offsetWidth+pad()-pin.clientWidth);hs.style.height=(innerHeight+dist)+'px'}else{hs.style.height='';tr.style.transform=''}on()}
+ function on(){q=false;var i,p;
+  if(wide.matches){var y=Math.min(dist,Math.max(0,-hs.getBoundingClientRect().top));tr.style.transform='translate3d('+(-y)+'px,0,0)';p=dist?y/dist:0;i=0;cards.forEach(function(c,k){if(Math.abs(stop(k)-y)<Math.abs(stop(i)-y))i=k});if(pin.scrollLeft)pin.scrollLeft=0}
+  else{var m=tr.scrollWidth-tr.clientWidth;p=m>0?tr.scrollLeft/m:0;i=0;cards.forEach(function(c,k){if(Math.abs(c.offsetLeft-pad()-tr.scrollLeft)<Math.abs(cards[i].offsetLeft-pad()-tr.scrollLeft))i=k})}
+  setIdx(i,p)}
+ function go(i){i=Math.max(0,Math.min(n-1,i));var b=still.matches?'instant':'smooth';
+  if(wide.matches)scrollTo({top:hs.getBoundingClientRect().top+scrollY+stop(i),behavior:b});
+  else tr.scrollTo({left:cards[i].offsetLeft-pad(),behavior:b})}
+ bp.addEventListener('click',function(){go(cur-1)});bx.addEventListener('click',function(){go(cur+1)});
+ tr.addEventListener('focusin',function(e){if(!wide.matches)return;var c=e.target.closest('.card'),k=cards.indexOf(c);if(k>=0&&k!==cur)scrollTo({top:hs.getBoundingClientRect().top+scrollY+stop(k),behavior:'instant'})});
+ tr.addEventListener('scroll',function(){if(!q){q=true;requestAnimationFrame(on)}},{passive:true});
+ addEventListener('scroll',function(){if(!q){q=true;requestAnimationFrame(on)}},{passive:true});
+ addEventListener('resize',measure);wide.addEventListener('change',measure);measure();
+ if(document.fonts)document.fonts.ready.then(measure)})();
 
 /* project sheet */
 (function(){var dlg=document.getElementById('sheet'),sc=document.getElementById('sc'),sk=document.getElementById('sk'),byId={};P.forEach(function(p){byId[p.id]=p});
